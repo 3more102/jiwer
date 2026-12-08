@@ -257,6 +257,23 @@ class TestRemoveMultipleSpaces(unittest.TestCase):
 
 
 class TestSubstituteWords(unittest.TestCase):
+    def test_replacement_is_literal(self):
+        cases = [
+            (
+                r"C:\models\checkpoint",
+                "checkpoint checkpoints",
+                r"C:\models\checkpoint checkpoints",
+            ),
+            (r"\1", "checkpoint, checkpoint", r"\1, \1"),
+        ]
+        for replacement, text, expected in cases:
+            with self.subTest(replacement=replacement):
+                transform = SubstituteWords({"checkpoint": replacement})
+                self.assertEqual(transform(text), expected)
+                self.assertEqual(
+                    transform([text, "checkpoints"]), [expected, "checkpoints"]
+                )
+
     def test_normal(self):
         cases = [
             (["you're pretty"], ["i am awesome"]),

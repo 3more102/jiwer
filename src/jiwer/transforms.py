@@ -302,7 +302,7 @@ class SubstituteWords(AbstractTransform):
     """
     This transform can be used to replace a word into another word.
     Note that the whole word is matched. If the word you're attempting to substitute
-    is a substring of another word it will not be affected.
+    is a substring of another word it will not be affected. Replacement text is literal.
     For example, if you're substituting `foo` into `bar`, the word `foobar` will NOT
     be substituted into `barbar`.
 
@@ -328,7 +328,9 @@ class SubstituteWords(AbstractTransform):
 
     def process_string(self, s: str):
         for key, value in self.substitutions.items():
-            s = re.sub(r"\b{}\b".format(re.escape(key)), value, s)
+            s = re.sub(
+                r"\b{}\b".format(re.escape(key)), lambda _, value=value: value, s
+            )
 
         return s
 
