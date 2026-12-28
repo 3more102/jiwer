@@ -69,3 +69,38 @@ def test_show_selective():
     assert sub not in no_sub and ins in no_sub and del_ in no_sub
     assert sub in no_ins and ins not in no_ins and del_ in no_ins
     assert sub in no_del and ins in no_del and del_ not in no_del
+
+
+def test_top_k_zero_hides_nonempty_word_and_character_errors():
+    for process in (jiwer.process_words, jiwer.process_characters):
+        errors = process(ref, hyp)
+        actual = jiwer.visualize_error_counts(errors, top_k=0)
+        assert actual == (
+            "=== SUBSTITUTIONS ===\nnone shown\n"
+            "=== INSERTIONS ===\nnone shown\n"
+            "=== DELETIONS ===\nnone shown"
+        )
+        # Suppressed rows must not modify the underlying error counts.
+        assert all(jiwer.collect_error_counts(errors))
+
+
+def test_top_k_zero_distinguishes_absent_errors():
+    actual = jiwer.visualize_error_counts(
+        jiwer.process_words("one", "two"), top_k=0
+    )
+    assert actual == (
+        "=== SUBSTITUTIONS ===\nnone shown\n"
+        "=== INSERTIONS ===\nnone\n"
+        "=== DELETIONS ===\nnone"
+    )
+
+
+def test_top_k_negative_rejected_even_without_errors():
+    import pytest
+
+    for output in (
+        jiwer.process_words("same", "same"),
+        jiwer.process_words(ref, hyp),
+    ):
+        with pytest.raises(ValueError, match="top_k must be non-negative"):
+            jiwer.visualize_error_counts(output, top_k=-1)

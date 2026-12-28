@@ -278,7 +278,8 @@ def visualize_error_counts(
         show_substitutions: If true, visualize substitution errors.
         show_insertions: If true, visualize insertion errors.
         show_deletions: If true, visualize deletion errors.
-        top_k: If set, only visualize the k most frequent errors.
+        top_k: If set, only visualize the k most frequent errors (non-negative).
+               Zero suppresses all error rows.
 
     Returns:
          (str): A string which visualizes the words/characters and their frequencies.
@@ -312,11 +313,16 @@ def visualize_error_counts(
         a    = 1x
         ```
     """
+    if top_k is not None and top_k < 0:
+        raise ValueError("top_k must be non-negative")
+
     s, i, d = collect_error_counts(output)
 
     def build_list(errors: dict):
         if len(errors) == 0:
             return "none"
+        if top_k == 0:
+            return "none shown"
 
         keys = [k for k in errors.keys()]
         keys = sorted(keys, reverse=True, key=lambda k: errors[k])
