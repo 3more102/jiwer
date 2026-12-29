@@ -350,3 +350,32 @@ class TestRemoveKaldiNonWords(unittest.TestCase):
         ]
 
         _apply_test_on(self, RemoveKaldiNonWords(), cases)
+
+
+class TestUnicodeWhitespace(unittest.TestCase):
+    def test_remove_unicode_whitespace(self):
+        sentence = "alpha\u00a0beta\u2003gamma\u2028delta\u3000epsilon"
+        self.assertEqual(RemoveWhiteSpace()(sentence), "alphabetagammadeltaepsilon")
+
+    def test_replace_unicode_whitespace(self):
+        transform = RemoveWhiteSpace(replace_by_space=True)
+        self.assertEqual(
+            transform(["a\u00a0b", "a\u2009\u202fb", "a\u200bb", "a\t\rb"]),
+            ["a b", "a  b", "a\u200bb", "a  b"],
+        )
+
+    def test_unicode_whitespace_word_error_rate(self):
+        import jiwer
+
+        transform = jiwer.Compose(
+            [RemoveWhiteSpace(replace_by_space=True), ReduceToListOfListOfWords()]
+        )
+        self.assertEqual(
+            jiwer.wer(
+                "hello\u00a0world",
+                "hello world",
+                reference_transform=transform,
+                hypothesis_transform=transform,
+            ),
+            0,
+        )
